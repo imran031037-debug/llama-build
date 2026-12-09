@@ -10,6 +10,25 @@ jobs:
       - name: Clone llama.cpp
         run: git clone --depth 1 https://github.com/ggml-org/llama.cpp
 
+      - name: Patch BitNet 2B4T (relu2 activation fix)
+        working-directory: llama.cpp
+        run: |
+          python3 - <<'PY'
+          import sys
+          p = 'src/models/bitnet.cpp'
+          s = open(p, encoding='utf-8').read()
+          old = 'LLM_FFN_SILU, LLM_FFN_PAR, il);'
+          n = s.count(old)
+          if n != 1:
+              print(s)
+              sys.exit('PATCH FAILED: expected 1 match, got %d' % n)
+          new = 'hparams.n_layer == 30 ? LLM_FFN_RELU_SQR : LLM_FFN_SILU, LLM_FFN_PAR, il);'
+          open(p, 'w', encoding='utf-8').write(s.replace(old, new))
+          print('BitNet relu2 patch applied')
+          PY
+          git --no-pager diff
+          grep -n "gated squared relu" -B6 -A3 src/llama-graph.cpp || true
+
       - name: Build llama-server (static, arm64-v8a)
         working-directory: llama.cpp
         run: |
