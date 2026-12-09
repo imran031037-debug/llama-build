@@ -22,7 +22,7 @@ jobs:
           if n != 1:
               print(s)
               sys.exit('PATCH FAILED: expected 1 match, got %d' % n)
-          new = 'hparams.n_layer == 30 ? LLM_FFN_RELU_SQR : LLM_FFN_SILU, LLM_FFN_PAR, il);'
+          new = 'hparams.n_layer() == 30 ? LLM_FFN_RELU_SQR : LLM_FFN_SILU, LLM_FFN_PAR, il);'
           open(p, 'w', encoding='utf-8').write(s.replace(old, new))
           print('BitNet relu2 patch applied')
           PY
